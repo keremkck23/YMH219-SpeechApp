@@ -15,6 +15,31 @@ partial class MainForm
     private TabPage tabTts = null!;
     private TabPage tabStt = null!;
 
+    // TTS Controls
+    private GroupBox grpTtsInput = null!;
+    private RichTextBox rtbTtsText = null!;
+    private Label lblTtsCharCount = null!;
+    private ProgressBar prgTtsProgress = null!;
+    private Label lblTtsCurrentWord = null!;
+
+    private GroupBox grpTtsSettings = null!;
+    private Label lblVoice = null!;
+    private ComboBox cmbVoices = null!;
+    private Label lblRate = null!;
+    private TrackBar trkRate = null!;
+    private Label lblRateValue = null!;
+    private Label lblVolume = null!;
+    private TrackBar trkVolume = null!;
+    private Label lblVolumeValue = null!;
+
+    private FlowLayoutPanel flpTtsButtons = null!;
+    private Button btnTtsStart = null!;
+    private Button btnTtsPauseResume = null!;
+    private Button btnTtsStop = null!;
+    private Button btnTtsClear = null!;
+    private Button btnTtsLoadFile = null!;
+    private Button btnTtsSaveFile = null!;
+
     private StatusStrip statusStrip = null!;
     private ToolStripStatusLabel tsslInfo = null!;
     private ToolStripStatusLabel tsslActiveMode = null!;
@@ -44,10 +69,36 @@ partial class MainForm
         tabTts = new TabPage();
         tabStt = new TabPage();
 
+        grpTtsInput = new GroupBox();
+        rtbTtsText = new RichTextBox();
+        lblTtsCharCount = new Label();
+        prgTtsProgress = new ProgressBar();
+        lblTtsCurrentWord = new Label();
+
+        grpTtsSettings = new GroupBox();
+        lblVoice = new Label();
+        cmbVoices = new ComboBox();
+        lblRate = new Label();
+        trkRate = new TrackBar();
+        lblRateValue = new Label();
+        lblVolume = new Label();
+        trkVolume = new TrackBar();
+        lblVolumeValue = new Label();
+
+        flpTtsButtons = new FlowLayoutPanel();
+        btnTtsStart = new Button();
+        btnTtsPauseResume = new Button();
+        btnTtsStop = new Button();
+        btnTtsClear = new Button();
+        btnTtsLoadFile = new Button();
+        btnTtsSaveFile = new Button();
+
         statusStrip = new StatusStrip();
         tsslInfo = new ToolStripStatusLabel();
         tsslActiveMode = new ToolStripStatusLabel();
 
+        ((System.ComponentModel.ISupportInitialize)trkRate).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)trkVolume).BeginInit();
         SuspendLayout();
 
         // Header Panel
@@ -109,6 +160,134 @@ partial class MainForm
         tabStt.Padding = new Padding(16);
         tabStt.Text = "  Sesten Metne (Speech-to-Text)  ";
 
+        // TTS Controls Layout
+        grpTtsSettings.Dock = DockStyle.Top;
+        grpTtsSettings.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        grpTtsSettings.ForeColor = Color.FromArgb(30, 41, 59);
+        grpTtsSettings.Height = 112;
+        grpTtsSettings.Text = "Seslendirme Ayarları";
+
+        lblVoice.AutoSize = true;
+        lblVoice.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lblVoice.Location = new Point(16, 32);
+        lblVoice.Text = "Ses Seçimi:";
+
+        cmbVoices.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbVoices.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        cmbVoices.Location = new Point(100, 29);
+        cmbVoices.Size = new Size(340, 25);
+
+        lblRate.AutoSize = true;
+        lblRate.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lblRate.Location = new Point(468, 32);
+        lblRate.Text = "Okuma Hızı:";
+
+        trkRate.Location = new Point(552, 26);
+        trkRate.Maximum = 10;
+        trkRate.Minimum = -10;
+        trkRate.Size = new Size(165, 45);
+        trkRate.TickFrequency = 2;
+        trkRate.Value = 0;
+
+        lblRateValue.AutoSize = true;
+        lblRateValue.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblRateValue.ForeColor = Color.FromArgb(37, 99, 235);
+        lblRateValue.Location = new Point(722, 32);
+        lblRateValue.Text = "0 (Normal)";
+
+        lblVolume.AutoSize = true;
+        lblVolume.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lblVolume.Location = new Point(16, 72);
+        lblVolume.Text = "Ses Seviyesi:";
+
+        trkVolume.Location = new Point(100, 66);
+        trkVolume.Maximum = 100;
+        trkVolume.Minimum = 0;
+        trkVolume.Size = new Size(260, 45);
+        trkVolume.TickFrequency = 10;
+        trkVolume.Value = 100;
+
+        lblVolumeValue.AutoSize = true;
+        lblVolumeValue.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        lblVolumeValue.ForeColor = Color.FromArgb(37, 99, 235);
+        lblVolumeValue.Location = new Point(368, 72);
+        lblVolumeValue.Text = "%100";
+
+        grpTtsSettings.Controls.AddRange(new Control[]
+        {
+            lblVoice, cmbVoices, lblRate, trkRate, lblRateValue,
+            lblVolume, trkVolume, lblVolumeValue
+        });
+
+        // TTS Action Buttons
+        flpTtsButtons.Dock = DockStyle.Bottom;
+        flpTtsButtons.Height = 52;
+        flpTtsButtons.Padding = new Padding(0, 8, 0, 0);
+
+        ConfigureButton(btnTtsStart, "▶ Başlat (Oku)", Color.FromArgb(37, 99, 235), Color.White, 138);
+        ConfigureButton(btnTtsPauseResume, "⏸ Duraklat", Color.FromArgb(217, 119, 6), Color.White, 126);
+        btnTtsPauseResume.Enabled = false;
+        ConfigureButton(btnTtsStop, "⏹ Durdur", Color.FromArgb(220, 38, 38), Color.White, 112);
+        btnTtsStop.Enabled = false;
+        ConfigureButton(btnTtsClear, "🗑 Temizle", Color.FromArgb(100, 116, 139), Color.White, 112);
+        ConfigureButton(btnTtsLoadFile, "📂 .txt Yükle", Color.FromArgb(15, 118, 110), Color.White, 126);
+        ConfigureButton(btnTtsSaveFile, "💾 .txt Kaydet", Color.FromArgb(51, 65, 85), Color.White, 128);
+
+        flpTtsButtons.Controls.AddRange(new Control[]
+        {
+            btnTtsStart, btnTtsPauseResume, btnTtsStop, btnTtsClear, btnTtsLoadFile, btnTtsSaveFile
+        });
+
+        // TTS Input Group
+        grpTtsInput.Dock = DockStyle.Fill;
+        grpTtsInput.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        grpTtsInput.ForeColor = Color.FromArgb(30, 41, 59);
+        grpTtsInput.Padding = new Padding(12);
+        grpTtsInput.Text = "Seslendirilecek Metin";
+
+        rtbTtsText.BorderStyle = BorderStyle.FixedSingle;
+        rtbTtsText.Dock = DockStyle.Fill;
+        rtbTtsText.Font = new Font("Segoe UI", 11F, FontStyle.Regular);
+        rtbTtsText.Text = "Merhaba! YMH219 Nesne Tabanlı Programlama dersi kapsamında geliştirilen çift yönlü ses ve metin dönüşüm uygulamasına hoş geldiniz.";
+
+        var pnlTtsFooter = new Panel
+        {
+            Dock = DockStyle.Bottom,
+            Height = 46,
+            Padding = new Padding(0, 8, 0, 0)
+        };
+
+        prgTtsProgress.Dock = DockStyle.Top;
+        prgTtsProgress.Height = 14;
+        prgTtsProgress.Maximum = 100;
+        prgTtsProgress.Value = 0;
+
+        lblTtsCurrentWord.AutoSize = true;
+        lblTtsCurrentWord.Font = new Font("Segoe UI", 8.5F, FontStyle.Italic);
+        lblTtsCurrentWord.ForeColor = Color.FromArgb(71, 85, 105);
+        lblTtsCurrentWord.Location = new Point(0, 26);
+        lblTtsCurrentWord.Text = "Okunan kelime: -";
+
+        lblTtsCharCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        lblTtsCharCount.AutoSize = false;
+        lblTtsCharCount.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
+        lblTtsCharCount.ForeColor = Color.FromArgb(71, 85, 105);
+        lblTtsCharCount.Location = new Point(620, 26);
+        lblTtsCharCount.Size = new Size(280, 18);
+        lblTtsCharCount.Text = "0 karakter | 0 kelime";
+        lblTtsCharCount.TextAlign = ContentAlignment.MiddleRight;
+
+        pnlTtsFooter.Controls.Add(prgTtsProgress);
+        pnlTtsFooter.Controls.Add(lblTtsCurrentWord);
+        pnlTtsFooter.Controls.Add(lblTtsCharCount);
+
+        grpTtsInput.Controls.Add(rtbTtsText);
+        grpTtsInput.Controls.Add(pnlTtsFooter);
+
+        tabTts.Controls.Add(grpTtsInput);
+        tabTts.Controls.Add(grpTtsSettings);
+        tabTts.Controls.Add(flpTtsButtons);
+
         tabMain.TabPages.Add(tabTts);
         tabMain.TabPages.Add(tabStt);
 
@@ -139,7 +318,23 @@ partial class MainForm
         Controls.Add(pnlHeader);
         Controls.Add(statusStrip);
 
+        ((System.ComponentModel.ISupportInitialize)trkRate).EndInit();
+        ((System.ComponentModel.ISupportInitialize)trkVolume).EndInit();
         ResumeLayout(false);
         PerformLayout();
+    }
+
+    private static void ConfigureButton(Button button, string text, Color backColor, Color foreColor, int width)
+    {
+        button.BackColor = backColor;
+        button.Cursor = Cursors.Hand;
+        button.FlatAppearance.BorderSize = 0;
+        button.FlatStyle = FlatStyle.Flat;
+        button.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        button.ForeColor = foreColor;
+        button.Margin = new Padding(0, 0, 10, 0);
+        button.Size = new Size(width, 38);
+        button.Text = text;
+        button.UseVisualStyleBackColor = false;
     }
 }
