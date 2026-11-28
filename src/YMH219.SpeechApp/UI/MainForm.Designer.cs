@@ -40,6 +40,28 @@ partial class MainForm
     private Button btnTtsLoadFile = null!;
     private Button btnTtsSaveFile = null!;
 
+    // STT Controls
+    private GroupBox grpSttConfig = null!;
+    private Label lblRecognizer = null!;
+    private ComboBox cmbRecognizers = null!;
+    private Label lblMicLevel = null!;
+    private ProgressBar prgMicLevel = null!;
+    private Label lblHypothesis = null!;
+
+    private SplitContainer splitStt = null!;
+    private GroupBox grpSttTranscript = null!;
+    private RichTextBox rtbSttTranscript = null!;
+    private GroupBox grpSttHistory = null!;
+    private ListView lvSttHistory = null!;
+
+    private FlowLayoutPanel flpSttButtons = null!;
+    private Button btnSttStart = null!;
+    private Button btnSttStop = null!;
+    private Button btnSttClear = null!;
+    private Button btnSttSaveTranscript = null!;
+    private Button btnSttSaveHistory = null!;
+    private Button btnSttSendToTts = null!;
+
     private StatusStrip statusStrip = null!;
     private ToolStripStatusLabel tsslInfo = null!;
     private ToolStripStatusLabel tsslActiveMode = null!;
@@ -93,12 +115,34 @@ partial class MainForm
         btnTtsLoadFile = new Button();
         btnTtsSaveFile = new Button();
 
+        grpSttConfig = new GroupBox();
+        lblRecognizer = new Label();
+        cmbRecognizers = new ComboBox();
+        lblMicLevel = new Label();
+        prgMicLevel = new ProgressBar();
+        lblHypothesis = new Label();
+
+        splitStt = new SplitContainer();
+        grpSttTranscript = new GroupBox();
+        rtbSttTranscript = new RichTextBox();
+        grpSttHistory = new GroupBox();
+        lvSttHistory = new ListView();
+
+        flpSttButtons = new FlowLayoutPanel();
+        btnSttStart = new Button();
+        btnSttStop = new Button();
+        btnSttClear = new Button();
+        btnSttSaveTranscript = new Button();
+        btnSttSaveHistory = new Button();
+        btnSttSendToTts = new Button();
+
         statusStrip = new StatusStrip();
         tsslInfo = new ToolStripStatusLabel();
         tsslActiveMode = new ToolStripStatusLabel();
 
         ((System.ComponentModel.ISupportInitialize)trkRate).BeginInit();
         ((System.ComponentModel.ISupportInitialize)trkVolume).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)splitStt).BeginInit();
         SuspendLayout();
 
         // Header Panel
@@ -160,7 +204,7 @@ partial class MainForm
         tabStt.Padding = new Padding(16);
         tabStt.Text = "  Sesten Metne (Speech-to-Text)  ";
 
-        // TTS Controls Layout
+        // ---------------- TTS TAB ----------------
         grpTtsSettings.Dock = DockStyle.Top;
         grpTtsSettings.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         grpTtsSettings.ForeColor = Color.FromArgb(30, 41, 59);
@@ -219,7 +263,6 @@ partial class MainForm
             lblVolume, trkVolume, lblVolumeValue
         });
 
-        // TTS Action Buttons
         flpTtsButtons.Dock = DockStyle.Bottom;
         flpTtsButtons.Height = 52;
         flpTtsButtons.Padding = new Padding(0, 8, 0, 0);
@@ -238,7 +281,6 @@ partial class MainForm
             btnTtsStart, btnTtsPauseResume, btnTtsStop, btnTtsClear, btnTtsLoadFile, btnTtsSaveFile
         });
 
-        // TTS Input Group
         grpTtsInput.Dock = DockStyle.Fill;
         grpTtsInput.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         grpTtsInput.ForeColor = Color.FromArgb(30, 41, 59);
@@ -288,6 +330,104 @@ partial class MainForm
         tabTts.Controls.Add(grpTtsSettings);
         tabTts.Controls.Add(flpTtsButtons);
 
+        // ---------------- STT TAB ----------------
+        grpSttConfig.Dock = DockStyle.Top;
+        grpSttConfig.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        grpSttConfig.ForeColor = Color.FromArgb(30, 41, 59);
+        grpSttConfig.Height = 98;
+        grpSttConfig.Text = "Mikrofon ve Konuşma Tanıma Ayarları";
+
+        lblRecognizer.AutoSize = true;
+        lblRecognizer.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lblRecognizer.Location = new Point(16, 30);
+        lblRecognizer.Text = "Tanıma Motoru:";
+
+        cmbRecognizers.DropDownStyle = ComboBoxStyle.DropDownList;
+        cmbRecognizers.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        cmbRecognizers.Location = new Point(125, 27);
+        cmbRecognizers.Size = new Size(365, 25);
+
+        lblMicLevel.AutoSize = true;
+        lblMicLevel.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lblMicLevel.Location = new Point(512, 30);
+        lblMicLevel.Text = "Mikrofon Seviyesi:";
+
+        prgMicLevel.Location = new Point(635, 28);
+        prgMicLevel.Maximum = 100;
+        prgMicLevel.Size = new Size(280, 22);
+        prgMicLevel.Value = 0;
+
+        lblHypothesis.AutoSize = true;
+        lblHypothesis.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
+        lblHypothesis.ForeColor = Color.FromArgb(71, 85, 105);
+        lblHypothesis.Location = new Point(16, 65);
+        lblHypothesis.Text = "Canlı algılama: Mikrofon başlatılmayı bekliyor...";
+
+        grpSttConfig.Controls.AddRange(new Control[]
+        {
+            lblRecognizer, cmbRecognizers, lblMicLevel, prgMicLevel, lblHypothesis
+        });
+
+        flpSttButtons.Dock = DockStyle.Bottom;
+        flpSttButtons.Height = 52;
+        flpSttButtons.Padding = new Padding(0, 8, 0, 0);
+
+        ConfigureButton(btnSttStart, "🎤 Dinlemeyi Başlat", Color.FromArgb(22, 163, 74), Color.White, 162);
+        ConfigureButton(btnSttStop, "⏹ Durdur", Color.FromArgb(220, 38, 38), Color.White, 108);
+        btnSttStop.Enabled = false;
+        ConfigureButton(btnSttClear, "🗑 Temizle", Color.FromArgb(100, 116, 139), Color.White, 108);
+        ConfigureButton(btnSttSaveTranscript, "💾 Metni Kaydet", Color.FromArgb(37, 99, 235), Color.White, 140);
+        ConfigureButton(btnSttSaveHistory, "🕒 Kayıtları Kaydet", Color.FromArgb(15, 118, 110), Color.White, 152);
+        ConfigureButton(btnSttSendToTts, "🔊 TTS'e Aktar", Color.FromArgb(124, 58, 237), Color.White, 132);
+
+        flpSttButtons.Controls.AddRange(new Control[]
+        {
+            btnSttStart, btnSttStop, btnSttClear, btnSttSaveTranscript, btnSttSaveHistory, btnSttSendToTts
+        });
+
+        splitStt.Dock = DockStyle.Fill;
+        splitStt.Orientation = Orientation.Vertical;
+        splitStt.SplitterDistance = 460;
+        splitStt.SplitterWidth = 8;
+
+        grpSttTranscript.Dock = DockStyle.Fill;
+        grpSttTranscript.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        grpSttTranscript.ForeColor = Color.FromArgb(30, 41, 59);
+        grpSttTranscript.Padding = new Padding(10);
+        grpSttTranscript.Text = "Dönüştürülen Metin (Transcript)";
+
+        rtbSttTranscript.BorderStyle = BorderStyle.FixedSingle;
+        rtbSttTranscript.Dock = DockStyle.Fill;
+        rtbSttTranscript.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
+        rtbSttTranscript.ReadOnly = false;
+
+        grpSttTranscript.Controls.Add(rtbSttTranscript);
+
+        grpSttHistory.Dock = DockStyle.Fill;
+        grpSttHistory.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        grpSttHistory.ForeColor = Color.FromArgb(30, 41, 59);
+        grpSttHistory.Padding = new Padding(10);
+        grpSttHistory.Text = "Zaman Damgalı Konuşma Kayıtları";
+
+        lvSttHistory.BorderStyle = BorderStyle.FixedSingle;
+        lvSttHistory.Dock = DockStyle.Fill;
+        lvSttHistory.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+        lvSttHistory.FullRowSelect = true;
+        lvSttHistory.GridLines = true;
+        lvSttHistory.View = View.Details;
+        lvSttHistory.Columns.Add("Saat", 76);
+        lvSttHistory.Columns.Add("Güven", 64);
+        lvSttHistory.Columns.Add("Tanınan İfade", 280);
+
+        grpSttHistory.Controls.Add(lvSttHistory);
+
+        splitStt.Panel1.Controls.Add(grpSttTranscript);
+        splitStt.Panel2.Controls.Add(grpSttHistory);
+
+        tabStt.Controls.Add(splitStt);
+        tabStt.Controls.Add(grpSttConfig);
+        tabStt.Controls.Add(flpSttButtons);
+
         tabMain.TabPages.Add(tabTts);
         tabMain.TabPages.Add(tabStt);
 
@@ -320,6 +460,7 @@ partial class MainForm
 
         ((System.ComponentModel.ISupportInitialize)trkRate).EndInit();
         ((System.ComponentModel.ISupportInitialize)trkVolume).EndInit();
+        ((System.ComponentModel.ISupportInitialize)splitStt).EndInit();
         ResumeLayout(false);
         PerformLayout();
     }
