@@ -8,6 +8,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>YMH219.SpeechApp</AssemblyName>
     <RootNamespace>YMH219.SpeechApp</RootNamespace>
+    <Product>YMH219 Speech-to-Text &amp; Text-to-Speech Uygulaması</Product>
+    <Description>Nesne Tabanlı Programlama 6. Ödev - Çift yönlü ses ve metin dönüşüm uygulaması</Description>
+    <Version>1.0.0</Version>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Speech" Version="9.0.0" />
+  </ItemGroup>
 
 </Project>
