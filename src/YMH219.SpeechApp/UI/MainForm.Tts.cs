@@ -13,13 +13,19 @@ public partial class MainForm
         btnTtsPauseResume.Click += BtnTtsPauseResume_Click;
         btnTtsStop.Click += BtnTtsStop_Click;
         btnTtsClear.Click += BtnTtsClear_Click;
+        btnTtsLoadFile.Click += BtnTtsLoadFile_Click;
+        btnTtsSaveFile.Click += BtnTtsSaveFile_Click;
 
+        rtbTtsText.TextChanged += (_, _) => UpdateTtsCounters();
         cmbVoices.SelectedIndexChanged += CmbVoices_SelectedIndexChanged;
         trkRate.Scroll += TrkRate_Scroll;
         trkVolume.Scroll += TrkVolume_Scroll;
 
         _ttsService.StateChanged += OnTtsStateChanged;
+        _ttsService.ProgressChanged += OnTtsProgressChanged;
         _ttsService.ErrorOccurred += OnTtsErrorOccurred;
+
+        UpdateTtsCounters();
     }
 
     private void LoadAvailableVoices()
@@ -180,5 +186,93 @@ public partial class MainForm
 
         UpdateActiveOperationStatus(SpeechOperationState.Error, "TTS işlemi sırasında bir hata oluştu.");
         MessageBox.Show(message, "Text-to-Speech Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+
+    private void OnTtsProgressChanged(object? sender, SpeechProgressEventArgs e)
+    {
+        if (InvokeRequired)
+        {
+            BeginInvoke(() => OnTtsProgressChanged(sender, e));
+            return;
+        }
+
+        int totalLength = Math.Max(1, rtbTtsText.TextLength);
+        int progress = Math.Clamp((int)Math.Round(((e.CharacterPosition + e.CharacterCount) * 100.0) / totalLength), 0, 100);
+        prgTtsProgress.Value = progress;
+        lblTtsCurrentWord.Text = $"Okunan kelime: \"{e.CurrentWord}\" (%{progress})";
+    }
+
+    private void UpdateTtsCounters()
+    {
+        string text = rtbTtsText.Text;
+        int charCount = text.Length;
+        int wordCount = string.IsNullOrWhiteSpace(text)
+            ? 0
+            : text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length;
+
+        lblTtsCharCount.Text = $"{charCount} karakter | {wordCount} kelime";
+    }
+
+    private void BtnTtsLoadFile_Click(object? sender, EventArgs e)
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = "Okutulacak Metin Dosyasını Seçin",
+            Filter = "Metin Dosyaları (*.txt)|*.txt|Tüm Dosyalar (*.*)|*.*"
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            rtbTtsText.Text = _fileService.ReadTextFile(dialog.FileName);
+            tsslInfo.Text = $"Metin dosyası yüklendi: {Path.GetFileName(dialog.FileName)}";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Dosya okunurken hata oluştu:\n{ex.Message}",
+                "Dosya Okuma Hatası",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+    }
+
+    private void BtnTtsSaveFile_Click(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(rtbTtsText.Text))
+        {
+            MessageBox.Show("Kaydedilecek metin bulunmuyor.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "TTS Metnini Kaydet",
+            Filter = "Metin Dosyası (*.txt)|*.txt",
+            FileName = $"tts-metin-{DateTime.Now:yyyyMMdd-HHmmss}.txt"
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            _fileService.SaveTextFile(dialog.FileName, rtbTtsText.Text);
+            tsslInfo.Text = $"Metin kaydedildi: {Path.GetFileName(dialog.FileName)}";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Dosya kaydedilirken hata oluştu:\n{ex.Message}",
+                "Dosya Kayıt Hatası",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
     }
 }
