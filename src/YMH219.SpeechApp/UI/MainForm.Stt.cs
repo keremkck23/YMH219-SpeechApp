@@ -13,6 +13,9 @@ public partial class MainForm
         btnSttStart.Click += BtnSttStart_Click;
         btnSttStop.Click += BtnSttStop_Click;
         btnSttClear.Click += BtnSttClear_Click;
+        btnSttSaveTranscript.Click += BtnSttSaveTranscript_Click;
+        btnSttSaveHistory.Click += BtnSttSaveHistory_Click;
+        btnSttSendToTts.Click += BtnSttSendToTts_Click;
 
         _sttService.StateChanged += OnSttStateChanged;
         _sttService.SpeechRecognized += OnSttSpeechRecognized;
@@ -182,5 +185,88 @@ public partial class MainForm
             "Speech-to-Text Servis Hatası",
             MessageBoxButtons.OK,
             MessageBoxIcon.Warning);
+    }
+
+    private void BtnSttSaveTranscript_Click(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(rtbSttTranscript.Text))
+        {
+            MessageBox.Show("Kaydedilecek dönüştürülmüş metin bulunmuyor.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Dönüştürülen Metni Kaydet",
+            Filter = "Metin Dosyası (*.txt)|*.txt",
+            FileName = $"stt-metin-{DateTime.Now:yyyyMMdd-HHmmss}.txt"
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            _fileService.SaveTextFile(dialog.FileName, rtbSttTranscript.Text);
+            tsslInfo.Text = $"Dönüştürülen metin kaydedildi: {Path.GetFileName(dialog.FileName)}";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Metin kaydedilirken hata oluştu:\n{ex.Message}",
+                "Dosya Kayıt Hatası",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+    }
+
+    private void BtnSttSaveHistory_Click(object? sender, EventArgs e)
+    {
+        if (_recognitionHistory.Count == 0)
+        {
+            MessageBox.Show("Kaydedilecek zaman damgalı konuşma kaydı bulunmuyor.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Zaman Damgalı Kayıtları Kaydet",
+            Filter = "Metin Dosyası (*.txt)|*.txt",
+            FileName = $"stt-kayitlar-{DateTime.Now:yyyyMMdd-HHmmss}.txt"
+        };
+
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        try
+        {
+            _fileService.SaveRecognitionHistory(dialog.FileName, _recognitionHistory);
+            tsslInfo.Text = $"Zaman damgalı kayıtlar kaydedildi: {Path.GetFileName(dialog.FileName)}";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"Kayıtlar dışa aktarılırken hata oluştu:\n{ex.Message}",
+                "Dosya Kayıt Hatası",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
+    }
+
+    private void BtnSttSendToTts_Click(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(rtbSttTranscript.Text))
+        {
+            MessageBox.Show("TTS sekmesine aktarılacak metin bulunmuyor.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        rtbTtsText.Text = rtbSttTranscript.Text;
+        tabMain.SelectedTab = tabTts;
+        tsslInfo.Text = "Dönüştürülen metin Metinden Sese (TTS) sekmesine aktarıldı.";
     }
 }
