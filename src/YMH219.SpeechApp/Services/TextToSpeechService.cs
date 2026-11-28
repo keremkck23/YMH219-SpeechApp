@@ -8,24 +8,36 @@ namespace YMH219.SpeechApp.Services;
 /// </summary>
 public sealed class TextToSpeechService : ITextToSpeechService
 {
-    private readonly SpeechSynthesizer _synthesizer;
+    private readonly SpeechSynthesizer? _synthesizer;
     private bool _disposed;
 
     public SpeechOperationState CurrentState { get; private set; } = SpeechOperationState.Idle;
 
     public int Rate
     {
-        get => _synthesizer.Rate;
-        set => _synthesizer.Rate = Math.Clamp(value, -10, 10);
+        get => _synthesizer?.Rate ?? 0;
+        set
+        {
+            if (_synthesizer is not null)
+            {
+                _synthesizer.Rate = Math.Clamp(value, -10, 10);
+            }
+        }
     }
 
     public int Volume
     {
-        get => _synthesizer.Volume;
-        set => _synthesizer.Volume = Math.Clamp(value, 0, 100);
+        get => _synthesizer?.Volume ?? 100;
+        set
+        {
+            if (_synthesizer is not null)
+            {
+                _synthesizer.Volume = Math.Clamp(value, 0, 100);
+            }
+        }
     }
 
-    public string? SelectedVoiceName => _synthesizer.Voice?.Name;
+    public string? SelectedVoiceName => _synthesizer?.Voice?.Name;
 
     public event EventHandler<SpeechOperationState>? StateChanged;
     public event EventHandler<SpeechProgressEventArgs>? ProgressChanged;
@@ -33,25 +45,30 @@ public sealed class TextToSpeechService : ITextToSpeechService
 
     public TextToSpeechService()
     {
-        _synthesizer = new SpeechSynthesizer();
         try
         {
+            _synthesizer = new SpeechSynthesizer();
             _synthesizer.SetOutputToDefaultAudioDevice();
+            _synthesizer.SpeakStarted += OnSpeakStarted;
+            _synthesizer.SpeakCompleted += OnSpeakCompleted;
+            _synthesizer.SpeakProgress += OnSpeakProgress;
         }
         catch (Exception ex)
         {
+            _synthesizer = null;
             SetState(SpeechOperationState.Error);
-            RaiseError($"Varsayılan ses çıkış cihazı başlatılamadı: {ex.Message}");
+            RaiseError($"Ses sentezleyici başlatılamadı: {ex.Message}");
         }
-
-        _synthesizer.SpeakStarted += OnSpeakStarted;
-        _synthesizer.SpeakCompleted += OnSpeakCompleted;
-        _synthesizer.SpeakProgress += OnSpeakProgress;
     }
 
     public IReadOnlyList<VoiceOption> GetAvailableVoices()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+
+        if (_synthesizer is null)
+        {
+            return Array.Empty<VoiceOption>();
+        }
 
         try
         {
@@ -74,7 +91,7 @@ public sealed class TextToSpeechService : ITextToSpeechService
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        if (string.IsNullOrWhiteSpace(voiceName))
+        if (_synthesizer is null || string.IsNullOrWhiteSpace(voiceName))
         {
             return false;
         }
@@ -103,6 +120,13 @@ public sealed class TextToSpeechService : ITextToSpeechService
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
+        if (_synthesizer is null)
+        {
+            SetState(SpeechOperationState.Error);
+            RaiseError("Ses sentezleyici servisi bu sistemde kullanılamıyor.");
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(text))
         {
             RaiseError("Okutulacak metin boş olamaz. Lütfen bir metin girin.");
@@ -125,7 +149,7 @@ public sealed class TextToSpeechService : ITextToSpeechService
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        if (_synthesizer.State == SynthesizerState.Speaking)
+        if (_synthesizer?.State == SynthesizerState.Speaking)
         {
             _synthesizer.Pause();
             SetState(SpeechOperationState.Paused);
@@ -136,7 +160,7 @@ public sealed class TextToSpeechService : ITextToSpeechService
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        if (_synthesizer.State == SynthesizerState.Paused)
+        if (_synthesizer?.State == SynthesizerState.Paused)
         {
             _synthesizer.Resume();
             SetState(SpeechOperationState.Speaking);
@@ -145,7 +169,7 @@ public sealed class TextToSpeechService : ITextToSpeechService
 
     public void Stop()
     {
-        if (_disposed)
+        if (_disposed || _synthesizer is null)
         {
             return;
         }
@@ -204,6 +228,11 @@ public sealed class TextToSpeechService : ITextToSpeechService
         }
 
         _disposed = true;
+        if (_synthesizer is null)
+        {
+            return;
+        }
+
         _synthesizer.SpeakStarted -= OnSpeakStarted;
         _synthesizer.SpeakCompleted -= OnSpeakCompleted;
         _synthesizer.SpeakProgress -= OnSpeakProgress;

@@ -1,3 +1,5 @@
+#nullable enable
+
 namespace YMH219.SpeechApp.UI;
 
 partial class MainForm
@@ -155,32 +157,33 @@ partial class MainForm
         lblAppTitle.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
         lblAppTitle.ForeColor = Color.White;
         lblAppTitle.Location = new Point(20, 12);
+        lblAppTitle.UseMnemonic = false;
         lblAppTitle.Text = "YMH219 Ses & Metin Dönüşüm Stüdyosu";
 
         lblAppSubtitle.AutoSize = true;
         lblAppSubtitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
         lblAppSubtitle.ForeColor = Color.FromArgb(148, 163, 184);
         lblAppSubtitle.Location = new Point(22, 42);
+        lblAppSubtitle.UseMnemonic = false;
         lblAppSubtitle.Text = "Çift Yönlü Text-to-Speech (TTS) & Speech-to-Text (STT) Windows Forms Uygulaması";
 
         // Active Operation Status Badge
-        pnlStatusBadge.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         pnlStatusBadge.BackColor = Color.FromArgb(30, 41, 59);
-        pnlStatusBadge.Location = new Point(748, 18);
-        pnlStatusBadge.Size = new Size(216, 40);
+        pnlStatusBadge.Dock = DockStyle.Right;
+        pnlStatusBadge.Size = new Size(228, 52);
         pnlStatusBadge.Padding = new Padding(10, 6, 10, 6);
 
         lblStatusDot.AutoSize = true;
         lblStatusDot.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
         lblStatusDot.ForeColor = Color.FromArgb(34, 197, 94);
-        lblStatusDot.Location = new Point(12, 8);
+        lblStatusDot.Location = new Point(14, 13);
         lblStatusDot.Text = "●";
 
         lblActiveStatus.AutoSize = false;
         lblActiveStatus.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         lblActiveStatus.ForeColor = Color.White;
-        lblActiveStatus.Location = new Point(34, 9);
-        lblActiveStatus.Size = new Size(172, 22);
+        lblActiveStatus.Location = new Point(36, 14);
+        lblActiveStatus.Size = new Size(182, 24);
         lblActiveStatus.Text = "Hazır (Beklemede)";
         lblActiveStatus.TextAlign = ContentAlignment.MiddleLeft;
 
@@ -310,14 +313,14 @@ partial class MainForm
         lblTtsCurrentWord.Location = new Point(0, 26);
         lblTtsCurrentWord.Text = "Okunan kelime: -";
 
-        lblTtsCharCount.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        lblTtsCharCount.Dock = DockStyle.Right;
         lblTtsCharCount.AutoSize = false;
         lblTtsCharCount.Font = new Font("Segoe UI", 8.5F, FontStyle.Regular);
         lblTtsCharCount.ForeColor = Color.FromArgb(71, 85, 105);
-        lblTtsCharCount.Location = new Point(620, 26);
-        lblTtsCharCount.Size = new Size(280, 18);
+        lblTtsCharCount.Padding = new Padding(0, 10, 0, 0);
+        lblTtsCharCount.Size = new Size(240, 24);
         lblTtsCharCount.Text = "0 karakter | 0 kelime";
-        lblTtsCharCount.TextAlign = ContentAlignment.MiddleRight;
+        lblTtsCharCount.TextAlign = ContentAlignment.BottomRight;
 
         pnlTtsFooter.Controls.Add(prgTtsProgress);
         pnlTtsFooter.Controls.Add(lblTtsCurrentWord);
@@ -387,6 +390,7 @@ partial class MainForm
 
         splitStt.Dock = DockStyle.Fill;
         splitStt.Orientation = Orientation.Vertical;
+        splitStt.Size = new Size(920, 360);
         splitStt.SplitterDistance = 460;
         splitStt.SplitterWidth = 8;
 

@@ -9,7 +9,7 @@ public partial class MainForm : Form
     private readonly ISpeechToTextService _sttService;
     private readonly TextFileService _fileService;
 
-    public MainForm()
+    public MainForm(int initialTabIndex = 0)
     {
         InitializeComponent();
 
@@ -19,6 +19,12 @@ public partial class MainForm : Form
 
         InitializeTts();
         InitializeStt();
+
+        if (initialTabIndex >= 0 && initialTabIndex < tabMain.TabPages.Count)
+        {
+            tabMain.SelectedIndex = initialTabIndex;
+        }
+
         UpdateActiveOperationStatus(SpeechOperationState.Idle, "Uygulama hazır. Metinden sese veya sesten metne işlem başlatabilirsiniz.");
     }
 
@@ -71,9 +77,16 @@ public partial class MainForm : Form
         tsslInfo.Text = detailMessage;
     }
 
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        _ttsService?.Stop();
+        _sttService?.StopListening();
+        base.OnFormClosing(e);
+    }
+
     private void DisposeServices()
     {
-        _ttsService.Dispose();
-        _sttService.Dispose();
+        _ttsService?.Dispose();
+        _sttService?.Dispose();
     }
 }
