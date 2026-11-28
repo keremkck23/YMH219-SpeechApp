@@ -34,15 +34,70 @@ public sealed class TextToSpeechService : ITextToSpeechService
     public TextToSpeechService()
     {
         _synthesizer = new SpeechSynthesizer();
-        _synthesizer.SetOutputToDefaultAudioDevice();
+        try
+        {
+            _synthesizer.SetOutputToDefaultAudioDevice();
+        }
+        catch (Exception ex)
+        {
+            SetState(SpeechOperationState.Error);
+            RaiseError($"Varsayılan ses çıkış cihazı başlatılamadı: {ex.Message}");
+        }
+
         _synthesizer.SpeakStarted += OnSpeakStarted;
         _synthesizer.SpeakCompleted += OnSpeakCompleted;
         _synthesizer.SpeakProgress += OnSpeakProgress;
     }
 
-    public IReadOnlyList<VoiceOption> GetAvailableVoices() => Array.Empty<VoiceOption>();
+    public IReadOnlyList<VoiceOption> GetAvailableVoices()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
 
-    public bool SelectVoice(string voiceName) => false;
+        try
+        {
+            return _synthesizer
+                .GetInstalledVoices()
+                .Where(v => v.Enabled)
+                .Select(v => new VoiceOption(
+                    v.VoiceInfo.Name,
+                    v.VoiceInfo.Culture.Name,
+                    TranslateGender(v.VoiceInfo.Gender)))
+                .ToList();
+        }
+        catch
+        {
+            return Array.Empty<VoiceOption>();
+        }
+    }
+
+    public bool SelectVoice(string voiceName)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        if (string.IsNullOrWhiteSpace(voiceName))
+        {
+            return false;
+        }
+
+        try
+        {
+            _synthesizer.SelectVoice(voiceName);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            RaiseError($"'{voiceName}' sesi seçilemedi: {ex.Message}");
+            return false;
+        }
+    }
+
+    private static string TranslateGender(VoiceGender gender) => gender switch
+    {
+        VoiceGender.Female => "Kadın",
+        VoiceGender.Male => "Erkek",
+        VoiceGender.Neutral => "Nötr",
+        _ => "Belirsiz"
+    };
 
     public void SpeakAsync(string text)
     {
