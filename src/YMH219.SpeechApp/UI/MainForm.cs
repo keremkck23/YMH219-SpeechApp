@@ -18,6 +18,7 @@ public partial class MainForm : Form
         _fileService = new TextFileService();
 
         InitializeTts();
+        InitializeStt();
         UpdateActiveOperationStatus(SpeechOperationState.Idle, "Uygulama hazır. Metinden sese veya sesten metne işlem başlatabilirsiniz.");
     }
 
